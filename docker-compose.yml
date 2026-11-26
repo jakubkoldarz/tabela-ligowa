@@ -3,3 +3,8 @@ services:
     build: ./backend
     ports:
       - "3000:3000"
+    volumes:
+      - league-data:/app/data
+
+volumes:
+  league-data:

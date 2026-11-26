@@ -1,12 +1,11 @@
 import * as E from "./either.ts";
-import * as M from "./maybe.ts";
+import { requireBody, requireText } from "./fields.ts";
+import { findById } from "./find.ts";
 import type { Either } from "./either.ts";
-import type { Maybe } from "./maybe.ts";
+import type { Fields } from "./fields.ts";
 import type { NewMatch, Team } from "./types.ts";
 
-type Fields = Readonly<Record<string, unknown>>;
-
-type Score = {
+export type Score = {
   readonly homeGoals: number;
   readonly awayGoals: number;
 };
@@ -20,25 +19,9 @@ export const parseScore = (input: string): Either<string, Score> => {
     : E.right({ homeGoals: Number(found[1]), awayGoals: Number(found[2]) });
 };
 
-const isFields = (value: unknown): value is Fields =>
-  typeof value === "object" && value !== null && !Array.isArray(value);
-
-const requireFields = (body: unknown): Either<string, Fields> =>
-  isFields(body) ? E.right(body) : E.left("Treść żądania musi być obiektem JSON");
-
-const requireText = (fields: Fields, name: string): Either<string, string> => {
-  const value = fields[name];
-  return typeof value === "string" && value.trim() !== ""
-    ? E.right(value.trim())
-    : E.left(`Pole "${name}" musi być niepustym tekstem`);
-};
-
-export const findTeam = (teams: readonly Team[], id: string): Maybe<Team> =>
-  M.fromNullable(teams.find((team) => team.id === id));
-
 const requireTeam = (fields: Fields, name: string, teams: readonly Team[]): Either<string, Team> =>
   E.flatMap(requireText(fields, name), (id) =>
-    E.fromMaybe(findTeam(teams, id), `Nie ma drużyny o id "${id}"`),
+    E.fromMaybe(findById(teams, id), `Nie ma drużyny o id "${id}"`),
   );
 
 const requireOpponents = (
@@ -57,7 +40,7 @@ const requireScore = (fields: Fields): Either<string, Score> =>
   E.flatMap(requireText(fields, "score"), parseScore);
 
 export const validateNewMatch = (body: unknown, teams: readonly Team[]): Either<string, NewMatch> =>
-  E.flatMap(requireFields(body), (fields) =>
+  E.flatMap(requireBody(body), (fields) =>
     E.flatMap(requireOpponents(fields, teams), ({ home, away }) =>
       E.map(requireScore(fields), (score) => ({
         homeTeamId: home.id,
@@ -66,3 +49,6 @@ export const validateNewMatch = (body: unknown, teams: readonly Team[]): Either<
       })),
     ),
   );
+
+export const validateScoreChange = (body: unknown): Either<string, Score> =>
+  E.flatMap(requireBody(body), requireScore);
