@@ -48,6 +48,10 @@ export const createApp = (store: LeagueStore): Express => {
     res.json({ status: "ok" });
   });
 
+  app.get("/api/league", (_req, res) => {
+    res.json(store.current());
+  });
+
   app.get("/api/teams", (_req, res) => {
     res.json(store.current().teams);
   });
