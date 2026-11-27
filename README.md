@@ -1,6 +1,6 @@
 # Tabela ligowa
 
-Aplikacja do prowadzenia tabeli ligowej. Dodaje się drużyny i wyniki meczów, a tabela (punkty, bilans bramek, kolejność) liczy się na bieżąco. Projekt zaliczeniowy z wykładu monograficznego o programowaniu funkcyjnym.
+Aplikacja do prowadzenia tabeli ligowej. Dodaje się drużyny i wyniki meczów, a tabela (punkty, bilans bramek, kolejność) liczy się na bieżąco.
 
 Projekt ma dwie części, każda w osobnym kontenerze:
 
@@ -156,7 +156,7 @@ Jedyna zmienna, która się zmienia w backendzie, to `let league` w [league-stor
 Stan całej aplikacji jest w jednym `useReducer`. Reducer ([frontend/src/core/reducer.ts](frontend/src/core/reducer.ts)) to czysta funkcja `(state, action) => state` i nie wywołuje `fetch`. Kiedy trzeba coś wysłać na serwer, zapisuje w stanie opis tego, co ma się stać:
 
 ```ts
-pending: just({ kind: "addMatch", homeTeamId, awayTeamId, score })
+pending: just({ kind: "addMatch", homeTeamId, awayTeamId, score });
 ```
 
 Wysłaniem zajmuje się `useEffect` w [frontend/src/shell/use-league.ts](frontend/src/shell/use-league.ts):
@@ -181,15 +181,15 @@ Pierwsze wczytanie danych działa tak samo, bo stan początkowy ma `pending: jus
 
 Wszystkie adresy są dostępne przez nginx pod `http://localhost:8080`.
 
-| Metoda | Adres | Body | Odpowiedź |
-|---|---|---|---|
-| GET | `/api/league` | | drużyny i mecze |
-| GET | `/api/teams` | | lista drużyn |
-| POST | `/api/teams` | `{ "name": "Lech Poznań" }` | 201, 400, 409 |
-| DELETE | `/api/teams/:id` | | 200, 404, 409 |
-| GET | `/api/matches` | | lista meczów |
-| POST | `/api/matches` | `{ "homeTeamId": "...", "awayTeamId": "...", "score": "2:1" }` | 201, 400, 409 |
-| PATCH | `/api/matches/:id` | `{ "score": "3:3" }` | 200, 400, 404 |
-| DELETE | `/api/matches/:id` | | 200, 404 |
+| Metoda | Adres              | Body                                                           | Odpowiedź       |
+| ------ | ------------------ | -------------------------------------------------------------- | --------------- |
+| GET    | `/api/league`      |                                                                | drużyny i mecze |
+| GET    | `/api/teams`       |                                                                | lista drużyn    |
+| POST   | `/api/teams`       | `{ "name": "Lech Poznań" }`                                    | 201, 400, 409   |
+| DELETE | `/api/teams/:id`   |                                                                | 200, 404, 409   |
+| GET    | `/api/matches`     |                                                                | lista meczów    |
+| POST   | `/api/matches`     | `{ "homeTeamId": "...", "awayTeamId": "...", "score": "2:1" }` | 201, 400, 409   |
+| PATCH  | `/api/matches/:id` | `{ "score": "3:3" }`                                           | 200, 400, 404   |
+| DELETE | `/api/matches/:id` |                                                                | 200, 404        |
 
 Błędy mają postać `{ "error": "opis po polsku" }`.
